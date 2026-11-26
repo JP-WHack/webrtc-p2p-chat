@@ -1,8 +1,6 @@
-// WebRTC設定
 const CONFIG = {
     iceServers: [
         { urls: 'stun:stun.l.google.com:19302' },
-        // 外部のSTUNサーバーを利用。TURNサーバーは有料のため今回は省略。
     ]
 };
 
@@ -11,13 +9,12 @@ const input = document.getElementById('input');
 const myIdDisplay = document.getElementById('my-id-display');
 const promptPrefix = document.getElementById('prompt-prefix');
 
-let localId = null; // 自身のID
-let remoteId = null; // 接続中の相手のID
-let peerConnection = null; // RTCPeerConnectionオブジェクト
-let dataChannel = null; // RTCDataChannelオブジェクト
-let isCaller = false; // 接続を開始した側か
+let localId = null;
+let remoteId = null;
+let peerConnection = null;
+let dataChannel = null;
+let isCaller = false;
 
-// WebSocket接続 (シグナリング)
 const ws = new WebSocket(`ws://${location.hostname}:8080`);
 
 ws.onopen = () => {
@@ -38,13 +35,11 @@ ws.onmessage = async (event) => {
         const payload = data.payload;
         const senderId = data.senderId;
 
-        // 接続相手が確定していない場合は、送信元を相手とする
         if (!remoteId && payload.type === 'offer') {
             remoteId = senderId;
             logOutput('info', `>> ID ${remoteId} からの接続リクエストを受信しました。`);
             await handleSignal(payload);
         } else if (senderId === remoteId) {
-            // 接続相手が確定している場合の処理
             await handleSignal(payload);
         }
     }
@@ -58,9 +53,6 @@ ws.onerror = (err) => {
     logOutput('error', `[[ ERROR: ${err.message || 'Unknown signaling error'} ]]`);
 };
 
-// ----------------------------------------------------
-// ターミナル操作
-// ----------------------------------------------------
 
 input.addEventListener('keydown', async (e) => {
     if (e.key === 'Enter') {
@@ -84,7 +76,7 @@ function logOutput(className, message) {
     pre.className = className;
     pre.textContent = message;
     output.appendChild(pre);
-    output.scrollTop = output.scrollHeight; // スクロールを最下部に
+    output.scrollTop = output.scrollHeight;
 }
 
 function handleCommand(command) {
@@ -121,12 +113,8 @@ function handleCommand(command) {
     }
 }
 
-// ----------------------------------------------------
-// WebRTC P2P処理
-// ----------------------------------------------------
 
 function createPeerConnection() {
-    // 既に接続がある場合は切断
     if (peerConnection) {
         closePeerConnection();
     }
@@ -135,7 +123,6 @@ function createPeerConnection() {
 
     peerConnection.onicecandidate = (event) => {
         if (event.candidate) {
-            // ICE候補をシグナリングサーバー経由で送信
             sendSignal({ type: 'candidate', candidate: event.candidate });
         }
     };
@@ -148,14 +135,12 @@ function createPeerConnection() {
         }
     };
     
-    // データチャネル受信側
     peerConnection.ondatachannel = (event) => {
         dataChannel = event.channel;
         setupDataChannel(dataChannel);
     };
 
     if (isCaller) {
-        // データチャネル送信側（Offerer）
         dataChannel = peerConnection.createDataChannel('chat');
         setupDataChannel(dataChannel);
         createOffer();
@@ -181,7 +166,6 @@ function setupDataChannel(channel) {
     };
 
     channel.onmessage = (event) => {
-        // 【重要】サーバーを介さず、ピアから直接メッセージを受信する
         logOutput('remote-msg', `[ID ${remoteId}] > ${event.data}`);
     };
 
@@ -218,7 +202,6 @@ async function createAnswer(offer) {
 }
 
 async function handleSignal(signal) {
-    // 接続相手が確定していない状態でOfferを受け取ったら、Answererとして接続を開始
     if (!peerConnection) {
         isCaller = false;
         createPeerConnection();
@@ -237,7 +220,6 @@ async function handleSignal(signal) {
     }
 }
 
-// シグナリングサーバーへ情報を転送
 function sendSignal(data) {
     const message = {
         type: 'signal',
@@ -247,10 +229,8 @@ function sendSignal(data) {
     ws.send(JSON.stringify(message));
 }
 
-// P2Pデータチャネルでメッセージを送信
 function sendMessage(message) {
     if (dataChannel && dataChannel.readyState === 'open') {
-        // P2Pチャネルで直接送信
         dataChannel.send(message);
         logOutput('user-msg', `[You] > ${message}`);
     } else {

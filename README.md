@@ -186,7 +186,6 @@ sudo ufw allow 8080/tcp     # Linux
 ---
 
 <div align="center">
-
-*WebRTC P2P 通信の学習と理解のために開発*
-
+  <sub><i>WebRTC P2P 通信の学習と理解のために開発</i></sub><br>
+  <sub>© 2026 <a href="https://github.com/JP-WHack">JP-WHack</a></sub>
 </div>
