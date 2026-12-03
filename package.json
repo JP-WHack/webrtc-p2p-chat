@@ -1,20 +1,23 @@
 {
-  "dependencies": {
-    "axios": "^1.11.0",
-    "express": "^5.1.0",
-    "node-fetch": "^3.3.2",
-    "undici": "^7.12.0",
-    "ws": "^8.18.3"
-  },
-  "name": "hack",
+  "name": "webrtc-p2p-chat",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Peer-to-peer terminal-style chat over WebRTC DataChannel, with a signaling-only Node.js server.",
+  "main": "server.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js"
   },
-  "keywords": [],
+  "keywords": [
+    "webrtc",
+    "p2p",
+    "datachannel",
+    "chat",
+    "signaling"
+  ],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.3"
+  }
 }

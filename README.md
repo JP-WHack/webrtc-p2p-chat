@@ -1,6 +1,6 @@
 # WebRTC P2P Terminal Chat
 
-> ピアツーピアで直接つながる、ターミナル風の暗号化チャット。
+> サーバーを介さずピア間で直接つながる、ターミナル風の P2P チャット。
 
 `Node.js`&nbsp;&nbsp;`WebRTC`&nbsp;&nbsp;`MIT`
 

@@ -59,7 +59,7 @@ wss.on('connection', (ws) => {
     });
 });
 
-const PORT = 8080;
+const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {
     console.log(`[SERVER] Signaling server running on http://localhost:${PORT}`);
     console.log(`[SERVER] Front-end files served from http://localhost:${PORT}`);
